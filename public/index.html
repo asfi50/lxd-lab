@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ASFI Lab Admin Dashboard</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', system-ui, sans-serif;
+      background: #f5f5f7;
+      color: #1d1d1f;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    header {
+      background: rgba(255,255,255,0.8);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(0,0,0,0.08);
+      padding: 14px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    header h1 { font-size: 1.05rem; font-weight: 600; color: #1d1d1f; letter-spacing: -0.01em; }
+    header span { color: #86868b; font-size: 0.8rem; }
+    .logout-btn {
+      background: rgba(0,0,0,0.05);
+      border: none;
+      color: #1d1d1f;
+      padding: 6px 14px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 0.8rem;
+      font-weight: 500;
+      transition: all 0.15s ease;
+    }
+    .logout-btn:hover { background: rgba(0,0,0,0.1); }
+    main { padding: 32px; max-width: 1100px; margin: 0 auto; }
+
+    /* Provision Form */
+    .card {
+      background: #ffffff;
+      border: 1px solid rgba(0,0,0,0.06);
+      border-radius: 14px;
+      padding: 28px;
+      margin-bottom: 24px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .card h2 { font-size: 0.75rem; margin-bottom: 20px; color: #86868b; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; }
+    .form-group label { display: block; font-size: 0.8rem; color: #6e6e73; margin-bottom: 6px; font-weight: 500; }
+    .form-group input, .form-group select {
+      width: 100%;
+      padding: 10px 12px;
+      background: #f5f5f7;
+      border: 1px solid rgba(0,0,0,0.06);
+      border-radius: 10px;
+      color: #1d1d1f;
+      font-size: 0.9rem;
+      outline: none;
+      transition: all 0.15s ease;
+    }
+    .form-group input:focus, .form-group select:focus { border-color: #0071e3; box-shadow: 0 0 0 3px rgba(0,113,227,0.15); }
+    .form-group select option { background: #ffffff; }
+    .btn-primary {
+      margin-top: 20px;
+      padding: 10px 24px;
+      background: #0071e3;
+      color: white;
+      border: none;
+      border-radius: 980px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      font-weight: 500;
+      transition: all 0.15s ease;
+    }
+    .btn-primary:hover { background: #0077ed; }
+    .btn-primary:disabled { background: #c7c7cc; cursor: not-allowed; }
+
+    /* Sessions Table */
+    .table-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    .table-header h2 { font-size: 0.75rem; color: #86868b; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600; }
+    .btn-secondary {
+      padding: 7px 16px;
+      background: rgba(0,0,0,0.05);
+      border: none;
+      color: #1d1d1f;
+      border-radius: 980px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      font-weight: 500;
+      transition: all 0.15s ease;
+    }
+    .btn-secondary:hover { background: rgba(0,0,0,0.1); }
+    table { width: 100%; border-collapse: collapse; }
+    th {
+      text-align: left;
+      padding: 10px 14px;
+      font-size: 0.7rem;
+      color: #86868b;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-weight: 600;
+      border-bottom: 1px solid rgba(0,0,0,0.05);
+    }
+    td {
+      padding: 12px 14px;
+      font-size: 0.85rem;
+      border-bottom: 1px solid rgba(0,0,0,0.04);
+      color: #1d1d1f;
+    }
+    tr:hover td { background: #f5f5f7; }
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 980px;
+      font-size: 0.7rem;
+      font-weight: 600;
+    }
+    .badge-active { background: #e8f5e9; color: #1b7a2b; }
+    .badge-expired { background: #fdecea; color: #c41e3a; }
+    .password { font-family: 'SF Mono', 'Menlo', monospace; color: #0071e3; font-size: 0.8rem; }
+    .port { font-family: 'SF Mono', 'Menlo', monospace; color: #1d1d1f; font-size: 0.8rem; }
+    .btn-delete {
+      padding: 5px 14px;
+      background: rgba(0,0,0,0.04);
+      border: none;
+      color: #c41e3a;
+      border-radius: 980px;
+      font-size: 0.75rem;
+      cursor: pointer;
+      font-weight: 500;
+      transition: all 0.15s ease;
+    }
+    .btn-delete:hover { background: #fdecea; }
+    .empty { text-align: center; padding: 40px; color: #86868b; font-size: 0.9rem; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: rgba(255,255,255,0.95);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(0,0,0,0.08);
+      border-radius: 12px;
+      padding: 12px 20px;
+      font-size: 0.85rem;
+      display: none;
+      z-index: 100;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+      font-weight: 500;
+    }
+    .toast.success { color: #1b7a2b; }
+    .toast.error { color: #c41e3a; }
+
+    /* Spinner */
+    .spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid rgba(255,255,255,0.3); border-top-color: white; border-radius: 50%; animation: spin 0.6s linear infinite; margin-right: 6px; vertical-align: middle; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>ASFI Lab Admin Dashboard</h1>
+  <div style="display:flex;align-items:center;gap:12px;">
+    <span id="refresh-info">Auto-refresh: 30s</span>
+    <button class="logout-btn" onclick="logout()">Logout</button>
+  </div>
+</header>
+
+<main>
+  <!-- Provision Form -->
+  <div class="card">
+    <h2>Provision New Lab</h2>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Base Image</label>
+        <select id="image">
+          <option value="">Loading...</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Lab Name</label>
+        <input type="text" id="lab" placeholder="e.g. cpp, networking" />
+      </div>
+      <div class="form-group">
+        <label>Number of Students</label>
+        <input type="number" id="students" min="1" max="50" value="1" />
+      </div>
+      <div class="form-group">
+        <label>Duration (hours)</label>
+        <input type="number" id="duration" min="0.5" step="0.5" value="2" />
+      </div>
+    </div>
+    <button class="btn-primary" id="provision-btn" onclick="provision()">Create Lab</button>
+  </div>
+
+  <!-- Sessions Table -->
+  <div class="card">
+    <div class="table-header">
+      <h2>Active Sessions</h2>
+      <div style="display:flex;gap:8px;">
+        <button class="btn-secondary" onclick="cleanup()">Cleanup Expired</button>
+        <button class="btn-secondary" onclick="loadSessions()">↻ Refresh</button>
+      </div>
+    </div>
+    <div id="sessions-container">
+      <div class="empty">Loading...</div>
+    </div>
+  </div>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  let refreshTimer;
+
+  async function loadImages() {
+    const res = await fetch('/api/images');
+    if (res.status === 401) { window.location.href = '/login.html'; return; }
+    const images = await res.json();
+    const select = document.getElementById('image');
+    select.innerHTML = images.length
+      ? images.map(img => `<option value="${img.aliases}">${img.aliases} (${img.type}, ${img.size})</option>`).join('')
+      : '<option value="">No images found</option>';
+  }
+
+  async function loadSessions() {
+    const res = await fetch('/api/sessions');
+    if (res.status === 401) { window.location.href = '/login.html'; return; }
+    const sessions = await res.json();
+    const container = document.getElementById('sessions-container');
+
+    if (sessions.length === 0) {
+      container.innerHTML = '<div class="empty">No active sessions. Create a lab to get started.</div>';
+      return;
+    }
+
+    const now = new Date();
+    const rows = sessions.map(s => {
+      const expiry = new Date(s.expiry);
+      const isExpired = expiry < now;
+      const timeLeft = isExpired ? 'Expired' : formatTimeLeft(expiry - now);
+      return `
+        <tr>
+          <td>${s.containerName}</td>
+          <td><span class="port">${s.port}</span></td>
+          <td>${s.username}</td>
+          <td><span class="password">${s.password}</span></td>
+          <td>${expiry.toLocaleTimeString()} (${timeLeft})</td>
+          <td><span class="badge ${isExpired ? 'badge-expired' : 'badge-active'}">${isExpired ? 'Expired' : 'Active'}</span></td>
+          <td><button class="btn-delete" onclick="deleteSession('${s.containerName}')">Delete</button></td>
+        </tr>
+      `;
+    }).join('');
+
+    container.innerHTML = `
+      <table>
+        <thead>
+          <tr>
+            <th>Container</th>
+            <th>Port</th>
+            <th>Username</th>
+            <th>Password</th>
+            <th>Expires</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>${rows}</tbody>
+      </table>
+    `;
+  }
+
+  function formatTimeLeft(ms) {
+    const h = Math.floor(ms / 3600000);
+    const m = Math.floor((ms % 3600000) / 60000);
+    return h > 0 ? `${h}h ${m}m left` : `${m}m left`;
+  }
+
+  async function provision() {
+    const image = document.getElementById('image').value;
+    const lab = document.getElementById('lab').value.trim();
+    const students = document.getElementById('students').value;
+    const duration = document.getElementById('duration').value;
+
+    if (!image || !lab || !students || !duration) {
+      showToast('Please fill all fields', 'error');
+      return;
+    }
+
+    const btn = document.getElementById('provision-btn');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span>Creating...';
+
+    const res = await fetch('/api/provision', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ image, lab, students, duration })
+    });
+
+    const data = await res.json();
+    btn.disabled = false;
+    btn.innerHTML = 'Create Lab';
+
+    if (data.created.length > 0) {
+      showToast(`✓ Created ${data.created.length} container(s)`, 'success');
+      loadSessions();
+    }
+    if (data.errors.length > 0) {
+      showToast(`${data.errors.length} error(s) occurred`, 'error');
+    }
+  }
+
+  async function deleteSession(name) {
+    if (!confirm(`Delete ${name}?`)) return;
+    const res = await fetch(`/api/sessions/${name}`, { method: 'DELETE' });
+    const data = await res.json();
+    if (data.success) {
+      showToast(`✓ Deleted ${name}`, 'success');
+      loadSessions();
+    } else {
+      showToast(`Error: ${data.error}`, 'error');
+    }
+  }
+
+  async function cleanup() {
+    const res = await fetch('/api/cleanup', { method: 'POST' });
+    const data = await res.json();
+    showToast(`Cleaned up ${data.removed.length} expired session(s)`, 'success');
+    loadSessions();
+  }
+
+  async function logout() {
+    await fetch('/api/logout', { method: 'POST' });
+    window.location.href = '/login.html';
+  }
+
+  function showToast(msg, type = 'success') {
+    const toast = document.getElementById('toast');
+    toast.textContent = msg;
+    toast.className = `toast ${type}`;
+    toast.style.display = 'block';
+    setTimeout(() => toast.style.display = 'none', 3000);
+  }
+
+  // Auto-refresh every 30s
+  function startAutoRefresh() {
+    let countdown = 30;
+    refreshTimer = setInterval(() => {
+      countdown--;
+      document.getElementById('refresh-info').textContent = `Auto-refresh: ${countdown}s`;
+      if (countdown <= 0) {
+        loadSessions();
+        countdown = 30;
+      }
+    }, 1000);
+  }
+
+  // Init
+  loadImages();
+  loadSessions();
+  startAutoRefresh();
+</script>
+</body>
+</html>
