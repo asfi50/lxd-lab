@@ -2,6 +2,11 @@
 
 Provision ephemeral LXD containers with a full XFCE4 desktop environment, accessible via any RDP client. Each container gets a unique user, password, and port — and is automatically deleted after a configurable duration.
 
+<img width="2900" height="1376" alt="image" src="https://github.com/user-attachments/assets/4c198c61-f7ab-4c4f-b9d0-b0346602a625" />
+<img width="2900" height="1376" alt="image" src="https://github.com/user-attachments/assets/6ac75514-eabc-4a85-b72c-e7059c6f67e0" />
+<img width="1656" height="946" alt="image" src="https://github.com/user-attachments/assets/848ddfbf-c113-4aa3-8c85-e7c8159d04fe" />
+
+
 ## How It Works
 
 1. **LXD** runs on the host, managing lightweight system containers.
