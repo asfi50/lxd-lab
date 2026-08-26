@@ -13,7 +13,7 @@ Provision ephemeral LXD containers with a full XFCE4 desktop environment, access
 2. Each container has **XFCE4** desktop + **xrdp** installed.
 3. A **proxy device** maps each container's internal RDP port (3389) to a unique public port on the host.
 4. Containers are **auto-deleted** via `at` scheduler after the lab duration expires.
-5. A **web dashboard** (port 8080) lets you provision, monitor, and clean up containers.
+5. A **web dashboard** (port 8081) lets you provision, monitor, and clean up containers.
 
 ---
 
@@ -22,7 +22,7 @@ Provision ephemeral LXD containers with a full XFCE4 desktop environment, access
 - Clean Ubuntu 22.04 / 24.04 VPS (Hetzner or similar)
 - Root access
 - Node.js 18+ installed
-- Ports **8080**, **8443**, and **3389–3500** open on firewall
+- Ports **8081**, **8443**, and **3389–3500** open on firewall
 
 ---
 
@@ -129,7 +129,7 @@ lxc image list
 
 ```bash
 ufw allow 8443/tcp       # LXD Web UI
-ufw allow 8080/tcp       # Lab Admin UI
+ufw allow 8081/tcp       # Lab Admin UI
 ufw allow 3389:3500/tcp  # RDP ports for containers
 ```
 
@@ -163,7 +163,7 @@ pm2 startup
 # Run the command that pm2 startup outputs
 ```
 
-Access the admin UI at **http://<your-vps-ip>:8080**
+Access the admin UI at **http://<your-vps-ip>:8081**
 
 ---
 
@@ -171,7 +171,7 @@ Access the admin UI at **http://<your-vps-ip>:8080**
 
 ### Provision a Lab (Web UI)
 
-Visit **http://<your-vps-ip>:8080** and log in.
+Visit **http://<your-vps-ip>:8081** and log in.
 
 | Field       | Description                          |
 |-------------|--------------------------------------|

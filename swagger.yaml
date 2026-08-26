@@ -1,0 +1,266 @@
+openapi: 3.0.0
+info:
+  title: LXD Headless REST API
+  version: 1.0.0
+  description: API for managing LXD containers, images, and cron jobs.
+servers:
+  - url: http://localhost:8081
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+security:
+  - bearerAuth: []
+paths:
+  /api/containers:
+    get:
+      summary: List all active containers
+      responses:
+        '200':
+          description: A list of containers
+    post:
+      summary: Create a new container
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                image:
+                  type: string
+                  example: ubuntu
+                baseName:
+                  type: string
+                  example: lab
+                username:
+                  type: string
+                  example: custom_user
+                  description: Optional custom username (defaults to student)
+                password:
+                  type: string
+                  example: mySecurePassword123
+                  description: Optional custom password (defaults to random 8-char string)
+                profile:
+                  type: string
+                  example: cpp-limits
+                  description: Optional LXD profile to apply
+      responses:
+        '201':
+          description: Container created
+  /api/containers/{id}:
+    get:
+      summary: Get container details
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Container details
+        '404':
+          description: Container not found
+    delete:
+      summary: Force delete a container
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Container deleted
+  /api/jobs:
+    get:
+      summary: List all active scheduled jobs
+      parameters:
+        - in: query
+          name: containerId
+          schema:
+            type: string
+          description: Filter jobs by container ID
+      responses:
+        '200':
+          description: A list of scheduled jobs
+    post:
+      summary: Create a new recurring job
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                cron:
+                  type: string
+                  example: "0 10 * * 0"
+                type:
+                  type: string
+                  example: create_container
+                payload:
+                  type: object
+                  properties:
+                    image:
+                      type: string
+                      example: ubuntu
+                    baseName:
+                      type: string
+                      example: lab
+                    username:
+                      type: string
+                      example: custom_user
+                    password:
+                      type: string
+                      example: secret123
+                    profile:
+                      type: string
+                      example: cpp-limits
+                container_id:
+                  type: string
+      responses:
+        '201':
+          description: Job created
+  /api/jobs/{id}:
+    get:
+      summary: Get details of a specific scheduled job
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Job details
+    put:
+      summary: Update an existing cron job
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                cron:
+                  type: string
+                  example: "0 12 * * *"
+      responses:
+        '200':
+          description: Job updated
+    delete:
+      summary: Delete and stop a scheduled cron job
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Job deleted
+  /api/images:
+    get:
+      summary: List available LXD images
+      responses:
+        '200':
+          description: A list of images
+    post:
+      summary: Create an image from an existing stopped container
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                containerId:
+                  type: string
+                alias:
+                  type: string
+      responses:
+        '201':
+          description: Image created
+  /api/images/{alias}:
+    delete:
+      summary: Delete an image from LXD
+      parameters:
+        - in: path
+          name: alias
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Image deleted
+  /api/profiles:
+    get:
+      summary: List all LXD profiles
+      responses:
+        '200':
+          description: A list of profiles
+    post:
+      summary: Create a new LXD profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                description:
+                  type: string
+      responses:
+        '201':
+          description: Profile created
+  /api/profiles/{name}:
+    get:
+      summary: Get details of a specific profile
+      parameters:
+        - in: path
+          name: name
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Profile details
+    put:
+      summary: Update a profile's configuration
+      parameters:
+        - in: path
+          name: name
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: Profile updated
+    delete:
+      summary: Delete a profile from LXD
+      parameters:
+        - in: path
+          name: name
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Profile deleted
